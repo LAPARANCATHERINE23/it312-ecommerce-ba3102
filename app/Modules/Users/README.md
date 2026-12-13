@@ -49,6 +49,18 @@ Registration, login/logout, password reset, roles (customer/admin), profile, and
 ## Dependencies used
 None.
 
+## Integration
+The Users module exposes `UserServiceInterface::getDefaultAddress()` to the Orders module. Orders uses the returned address for checkout and passes it to `ShippingServiceInterface` to calculate the shipping fee. The Users module does not write to Orders or Shipping tables.
+
+```mermaid
+flowchart LR
+    Customer -->|manage saved addresses| Users
+    Orders -->|getDefaultAddress(userId)| UserServiceInterface
+    UserServiceInterface -->|default or most recent Address| Orders
+    Orders -->|getShippingFee(address)| ShippingServiceInterface
+    Orders -->|OrderPlaced| OrderListeners
+```
+
 ## Database
 | Table | Columns | Migration file |
 | --- | --- | --- |
@@ -79,9 +91,12 @@ None.
 - Seeded accounts: `admin@shop.test` / `password`, `customer@shop.test` / `password`
 - Manual test: register a new account, log out, log in again, open `/admin` as the customer (expect 403)
 - Password reset uses Laravel's password broker and configured mailer; with the default `log` mailer, inspect `storage/logs/laravel.log` for the reset notification.
-- Automated tests: `php artisan test tests/Feature/UsersAuthTest.php`
+- Automated tests: `php artisan test tests/Feature/UsersAuthTest.php` (18 tests)
+- Full suite: `php artisan test` (23 passed, 1 skipped; cancellation integration remains pending Orders, Inventory and Notifications team integration)
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
-| 2026-12-12 | Completed password broker flow, profile and address views, default-address service, and feature coverage | — | Group 3 |
+| 2026-12-13 | Merged Users Must Items: password reset, profile, address book, default-address service, and feature tests | #2 | Group 3 |
+| 2026-12-13 | Merged address-book route and view integration | #3 | Group 3 |
+| 2026-12-13 | Restored profile and password-reset route registrations; added address validation coverage |  | LAPARANCATHERINE23 |
