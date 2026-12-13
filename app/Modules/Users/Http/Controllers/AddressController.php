@@ -33,7 +33,8 @@ class AddressController extends Controller
         $validated = $this->validateAddress($request);
 
         DB::transaction(function () use ($user, $validated) {
-            $shouldBeDefault = ! empty($validated['is_default']) || $user->addresses()->count() === 0;
+            $shouldBeDefault = ! empty($validated['is_default'])
+                || $user->addresses()->count() === 0;
 
             if ($shouldBeDefault) {
                 $user->addresses()->update(['is_default' => false]);
@@ -65,7 +66,9 @@ class AddressController extends Controller
             $wantsDefault = ! empty($validated['is_default']);
 
             if ($wantsDefault) {
-                $user->addresses()->where('id', '!=', $address->id)->update(['is_default' => false]);
+                $user->addresses()
+                    ->where('id', '!=', $address->id)
+                    ->update(['is_default' => false]);
             }
 
             $address->update([
