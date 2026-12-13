@@ -199,6 +199,20 @@ class UsersAuthTest extends TestCase
         $this->assertDatabaseMissing('addresses', ['id' => $address->id]);
     }
 
+    public function test_address_creation_requires_required_fields(): void
+    {
+        $customer = User::where('email', 'customer@shop.test')->firstOrFail();
+
+        $this->actingAs($customer)
+            ->post(route('addresses.store'), [
+                'recipient' => 'Test Recipient',
+                'phone' => '09171234567',
+            ])
+            ->assertSessionHasErrors(['street', 'city', 'province']);
+
+        $this->assertDatabaseCount('addresses', 0);
+    }
+
     public function test_address_owner_is_required_for_every_address_action(): void
     {
         $customer = User::where('email', 'customer@shop.test')->firstOrFail();
